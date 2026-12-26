@@ -412,11 +412,17 @@ class PDFUtils {
             fileName: String,
             options: String
         ): String? {
-            val destinationFilePath = "$destFolder/$fileName"
+            val downloadsPath = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).absolutePath
+            val isDownloads = destFolder == "downloads" || destFolder == downloadsPath
+            val destinationFilePath = if (isDownloads) "$downloadsPath/$fileName" else "$destFolder/$fileName"
             var generateFilePath = destinationFilePath
             var needsCopy = false
+            var needsMediaStoreDownloads = false
             if (destFolder.startsWith("content://")) {
                 needsCopy = true
+                generateFilePath = context.cacheDir.toString() + "/${fileName}_compressed.pdf"
+            } else if (isDownloads && android.os.Build.VERSION.SDK_INT >= 29) {
+                needsMediaStoreDownloads = true
                 generateFilePath = context.cacheDir.toString() + "/${fileName}_compressed.pdf"
             }
             val fontCache = FontCache()
@@ -669,6 +675,26 @@ class PDFUtils {
                 throw Exception("no document created while exporting PDF $fileName in $destFolder")
             }
             document!!.close()
+            if (needsMediaStoreDownloads && android.os.Build.VERSION.SDK_INT >= 29) {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = context.contentResolver.insert(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    values
+                ) ?: throw Exception("could not create file $fileName in Downloads")
+                val os = context.contentResolver.openOutputStream(uri)
+                    ?: throw Exception("could not open file $uri for writing")
+                FileInputStream(java.io.File(generateFilePath)).use { input ->
+                    os.use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                java.io.File(generateFilePath).delete()
+                return uri.toString()
+            }
             if (needsCopy) {
                 val outDocument =
                     androidx.documentfile.provider.DocumentFile.fromTreeUri(

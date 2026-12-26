@@ -142,11 +142,7 @@ export const IMAGE_CONTEXT_OPTIONS = {
     }
 };
 export const DEFAULT_PDF_OPTIONS_STRING = JSON.stringify(DEFAULT_PDF_OPTIONS);
-export const DEFAULT_EXPORT_DIRECTORY = __ANDROID__
-    ? SDK_VERSION < 30
-        ? android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).getAbsolutePath()
-        : undefined
-    : undefined;
+export const DEFAULT_EXPORT_DIRECTORY = __ANDROID__ ? 'downloads' : undefined;
 
 /** Whether a copy of the image a page was created from is kept, allowing later re-crop/transforms. */
 export function keepOriginalImages() {

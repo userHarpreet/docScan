@@ -604,7 +604,11 @@ export async function showPDFPopoverMenu({
     // }
     let exportDirectoryName = exportDirectory;
     function updateDirectoryName() {
-        exportDirectoryName = exportDirectory ? getDirectoryName(exportDirectory) : lc('please_choose_export_folder');
+        if (exportDirectory === 'downloads') {
+            exportDirectoryName = 'Downloads';
+        } else {
+            exportDirectoryName = exportDirectory ? getDirectoryName(exportDirectory) : lc('please_choose_export_folder');
+        }
     }
     updateDirectoryName();
 
@@ -1003,7 +1007,11 @@ export async function showImagePopoverMenu(pages: { page: OCRPage; document: OCR
     let exportDirectoryName = exportDirectory;
     DEV_LOG && console.log('showImagePopoverMenu', exportDirectoryName, pages.length);
     function updateDirectoryName() {
-        exportDirectoryName = exportDirectory ? getDirectoryName(exportDirectory) : lc('please_choose_export_folder');
+        if (exportDirectory === 'downloads') {
+            exportDirectoryName = 'Downloads';
+        } else {
+            exportDirectoryName = exportDirectory ? getDirectoryName(exportDirectory) : lc('please_choose_export_folder');
+        }
     }
     updateDirectoryName();
     async function pickExportFolder() {

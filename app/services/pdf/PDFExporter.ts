@@ -10,6 +10,18 @@ import { recycleImages } from '~/utils/images';
 import { getPageColorMatrix } from '~/utils/matrix';
 import { pkpassToImage } from '~/utils/pkpass';
 import { PDFExportOptions, getPDFDefaultExportOptions } from './PDFCanvas';
+import type { OCRDocument } from '~/models/OCRDocument';
+
+export async function exportPDFToDownloads(document: OCRDocument): Promise<string> {
+    const filename = getFileNameForDocument(document) + PDF_EXT;
+    const folder = __ANDROID__ ? 'downloads' : knownFolders.externalDocuments().path;
+    return exportPDFAsync({
+        pages: document.pages.map((page) => ({ page, document })),
+        document,
+        folder,
+        filename
+    });
+}
 export async function exportPDFAsync({ compress, document, filename, folder, options: baseOptions, pages }: PDFExportOptions): Promise<string> {
     DEV_LOG && console.log('exportPDFAsync', pages.length, folder, filename);
     if (!filename) {

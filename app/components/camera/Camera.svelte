@@ -15,9 +15,10 @@
     import { CropView } from 'plugin-nativeprocessor/CropView';
     import { onDestroy, onMount } from 'svelte';
     import { writable } from 'svelte/store';
-    import { lc } from '~/helpers/locale';
+    import { getFileNameForDocument, lc } from '~/helpers/locale';
     import { DocFolder, OCRDocument, PageData } from '~/models/OCRDocument';
     import { documentsService } from '~/services/documents';
+    import { exportPDFToDownloads } from '~/services/pdf/PDFExporter';
     import {
         AUTO_SCAN_DELAY,
         AUTO_SCAN_DISTANCETHRESHOLD,
@@ -27,6 +28,7 @@
         DEFAULT_FONT_CAM_MIRRORED,
         IMAGE_CONTEXT_OPTIONS,
         IMG_FORMAT,
+        PDF_EXT,
         PREVIEW_RESIZE_THRESHOLD,
         SETTINGS_CAMERA_SETTINGS,
         SETTINGS_CAMERA_USER_DEFINED_RESOLUTION,
@@ -40,7 +42,7 @@
     import { toSurfaceRotation } from '~/utils/cameraOrientation';
     import { counterRotate } from '~/utils/svelte/actions';
     import { recycleImages } from '~/utils/images';
-    import { confirmGoBack, goToDocumentAfterScan, hideLoading, onBackButton, processCameraImage, promptForText, requestCameraPermission, showLoading, showSettings } from '~/utils/ui';
+    import { confirmGoBack, goToDocumentAfterScan, hideLoading, onBackButton, processCameraImage, promptForText, requestCameraPermission, showLoading, showSettings, showSnack } from '~/utils/ui';
     import { checkAvailableStorage } from '~/utils/utils';
     import { colors, orientationDegrees, shouldListenForSensorOrientation, startOnCam, windowInset } from '~/variables';
 </script>
@@ -378,6 +380,12 @@
                 } catch (renameErr) {
                     DEV_LOG && console.error('rename after scan failed', renameErr);
                 }
+                try {
+                    await exportPDFToDownloads(theDocument);
+                    showSnack({ message: lc('pdf_saved', getFileNameForDocument(theDocument) + PDF_EXT) });
+                } catch (exportErr) {
+                    DEV_LOG && console.error('auto export to downloads failed', exportErr);
+                }
                 if (startOnCam) {
                     await goToDocumentAfterScan(theDocument);
                 } else {
@@ -386,6 +394,12 @@
             } else {
                 await theDocument.addPages(pagesToAdd);
                 await theDocument.save({}, false);
+                try {
+                    await exportPDFToDownloads(theDocument);
+                    showSnack({ message: lc('pdf_saved', getFileNameForDocument(theDocument) + PDF_EXT) });
+                } catch (exportErr) {
+                    DEV_LOG && console.error('auto export to downloads failed', exportErr);
+                }
             }
             DEV_LOG && console.log('saveCurrentDocument done ', startOnCam, newDocument, !!theDocument);
             if (theDocument) {
