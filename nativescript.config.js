@@ -9,7 +9,7 @@ const CARD_APP = id === 'com.akylas.cardwallet';
 const catalystBuild = process.argv.includes('catalyst');
 module.exports = {
     ignoredNativeDependencies: [].concat(sentryEnabled ? [] : ['@nativescript-community/sentry']).concat(playstoreBuild ? [] : ['@akylas/nativescript-inapp-purchase']),
-    id: id || 'com.docscan.app',
+    id: id || 'me.harpreet.docScan.app',
     appResourcesPath: process.env['APP_RESOURCES'] || 'App_Resources/documentscanner',
     buildPath: process.env['APP_BUILD_PATH'] || 'build/documentscanner',
     corePackageName: '@akylas/nativescript',

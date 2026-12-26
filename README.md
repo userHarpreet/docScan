@@ -1,6 +1,6 @@
 # docScan
 
-**docScan** (`com.docscan.app`) is a senior-friendly, modern Android document scanner redesigned for ease of use, readability, and accessibility, featuring a high-contrast **`#7A1A1A` Maroon** theme.
+**docScan** (`me.harpreet.docScan.app`) is a senior-friendly, modern Android document scanner redesigned for ease of use, readability, and accessibility, featuring a high-contrast **`#7A1A1A` Maroon** theme.
 
 ## Key Features & Redesign Highlights
 
