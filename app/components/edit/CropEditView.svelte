@@ -10,9 +10,9 @@
     import { appIcon } from '~/utils/appIcons';
     import { hapticImpact } from '~/utils/haptics';
     import { colors, isLandscape, windowInset } from '~/variables';
-    let { colorPrimary } = $colors;
+    let { colorOnPrimary, colorOnPrimaryContainer, colorPrimary, colorPrimaryContainer } = $colors;
     // technique for only specific properties to get updated on store change
-    $: ({ colorPrimary } = $colors);
+    $: ({ colorOnPrimary, colorOnPrimaryContainer, colorPrimary, colorPrimaryContainer } = $colors);
 
     let hint: NativeViewElementNode<Label>;
     let cropView: CropView;
@@ -80,16 +80,10 @@
     // landscape: the tools are in the bar, the room of the toolbar and of the hint goes to the image
     $: bottomItems = getBottomItems($isLandscape, isFullImage);
     function getBottomItems(landscape: boolean, fullImage: boolean) {
-        if (landscape) {
+        if (landscape || __ANDROID__) {
             return [];
         }
-        return __IOS__
-            ? [{ text: lc('full_image'), enabled: !fullImage, onTap: resetCrop }, { spacer: true }, { text: lc('save'), prominent: true, color: colorPrimary, onTap: onRecropTapFinish }]
-            : [
-                  { text: lc('undo'), icon: appIcon('undo'), onTap: onUndo },
-                  { text: lc('redo'), icon: appIcon('redo'), onTap: onRedo },
-                  { text: lc('full_image'), icon: appIcon('full_image'), onTap: resetCrop }
-              ];
+        return [{ text: lc('full_image'), enabled: !fullImage, onTap: resetCrop }, { spacer: true }, { text: lc('save'), prominent: true, color: colorPrimary, onTap: onRecropTapFinish }];
     }
 </script>
 
@@ -121,7 +115,7 @@
                 <appBarItem ios.position="right" prominent={true} text={lc('save')} on:tap={onRecropTapFinish} />
             {/if}
         </appBar>
-        <gridlayout class="pageContent" backgroundColor={screenColor} paddingTop={8} rows="*,auto" android:paddingBottom={$isLandscape ? $windowInset.bottom : $windowInset.bottom + 96}>
+        <gridlayout class="pageContent" backgroundColor={screenColor} paddingTop={8} rows="*,auto,auto" android:paddingBottom={$windowInset.bottom}>
             <CropView bind:this={cropView} {...cropItem ? cropItem : null} {quads} bind:quadChanged on:dragging={onDragging} on:undosChanged={onUndosChanged} />
             <label
                 bind:this={hint}
@@ -137,6 +131,60 @@
                 textWrap={true}
                 verticalTextAlignment="center"
                 visibility={$isLandscape ? 'collapsed' : 'visible'} />
+            {#if __ANDROID__ && !$isLandscape}
+                <gridlayout columns="*,8,*,8,*,8,*" padding="8 12 12 12" row={2}>
+                    <stacklayout
+                        backgroundColor={colorPrimaryContainer}
+                        borderRadius={18}
+                        col={0}
+                        height={68}
+                        isEnabled={cropItem?.undos.length > 0}
+                        opacity={cropItem?.undos.length > 0 ? 1 : 0.4}
+                        padding="8 4"
+                        verticalAlignment="center"
+                        on:tap={onUndo}>
+                        <label class="mdi" color={colorOnPrimaryContainer} fontSize={30} horizontalAlignment="center" text="mdi-undo" />
+                        <label color={colorOnPrimaryContainer} fontSize={13} fontWeight="bold" horizontalAlignment="center" marginTop={2} text={lc('undo')} />
+                    </stacklayout>
+                    <stacklayout
+                        backgroundColor={colorPrimaryContainer}
+                        borderRadius={18}
+                        col={2}
+                        height={68}
+                        isEnabled={cropItem?.redos.length > 0}
+                        opacity={cropItem?.redos.length > 0 ? 1 : 0.4}
+                        padding="8 4"
+                        verticalAlignment="center"
+                        on:tap={onRedo}>
+                        <label class="mdi" color={colorOnPrimaryContainer} fontSize={30} horizontalAlignment="center" text="mdi-redo" />
+                        <label color={colorOnPrimaryContainer} fontSize={13} fontWeight="bold" horizontalAlignment="center" marginTop={2} text={lc('redo')} />
+                    </stacklayout>
+                    <stacklayout
+                        backgroundColor={colorPrimaryContainer}
+                        borderRadius={18}
+                        col={4}
+                        height={68}
+                        isEnabled={!isFullImage}
+                        opacity={!isFullImage ? 1 : 0.4}
+                        padding="8 4"
+                        verticalAlignment="center"
+                        on:tap={resetCrop}>
+                        <label class="mdi" color={colorOnPrimaryContainer} fontSize={30} horizontalAlignment="center" text="mdi-crop-free" />
+                        <label color={colorOnPrimaryContainer} fontSize={13} fontWeight="bold" horizontalAlignment="center" marginTop={2} text={lc('full_image')} />
+                    </stacklayout>
+                    <stacklayout
+                        backgroundColor={colorPrimary}
+                        borderRadius={18}
+                        col={6}
+                        height={68}
+                        padding="8 4"
+                        verticalAlignment="center"
+                        on:tap={onRecropTapFinish}>
+                        <label class="mdi" color={colorOnPrimary} fontSize={30} horizontalAlignment="center" text="mdi-check" />
+                        <label color={colorOnPrimary} fontSize={13} fontWeight="bold" horizontalAlignment="center" marginTop={2} text={lc('save')} />
+                    </stacklayout>
+                </gridlayout>
+            {/if}
         </gridlayout>
     </appPage>
 </frame>
