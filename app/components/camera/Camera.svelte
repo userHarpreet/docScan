@@ -42,7 +42,7 @@
     import { toSurfaceRotation } from '~/utils/cameraOrientation';
     import { counterRotate } from '~/utils/svelte/actions';
     import { recycleImages } from '~/utils/images';
-    import { confirmGoBack, goToDocumentAfterScan, hideLoading, onBackButton, processCameraImage, promptForText, requestCameraPermission, showLoading, showSettings, showSnack } from '~/utils/ui';
+    import { confirmGoBack, goToDocumentAfterScan, hideLoading, onBackButton, processCameraImage, requestCameraPermission, showLoading, showSettings, showSnack } from '~/utils/ui';
     import { checkAvailableStorage } from '~/utils/utils';
     import { colors, orientationDegrees, shouldListenForSensorOrientation, startOnCam, windowInset } from '~/variables';
 </script>
@@ -368,24 +368,6 @@
             if (!theDocument) {
                 theDocument = document = await OCRDocument.createDocument(pagesToAdd, folder);
                 DEV_LOG && console.log('saveCurrentDocument document created', newDocument, !!theDocument);
-                try {
-                    const renameResult = await promptForText({
-                        title: lc('rename'),
-                        defaultText: theDocument.name,
-                        hintText: lc('name')
-                    });
-                    if (renameResult?.result && renameResult.text?.trim().length) {
-                        await theDocument.save({ name: renameResult.text.trim() });
-                    }
-                } catch (renameErr) {
-                    DEV_LOG && console.error('rename after scan failed', renameErr);
-                }
-                try {
-                    await exportPDFToDownloads(theDocument);
-                    showSnack({ message: lc('pdf_saved', getFileNameForDocument(theDocument) + PDF_EXT) });
-                } catch (exportErr) {
-                    DEV_LOG && console.error('auto export to downloads failed', exportErr);
-                }
                 if (startOnCam) {
                     await goToDocumentAfterScan(theDocument);
                 } else {

@@ -48,7 +48,7 @@ import { PKPassType } from '~/models/PKPass';
 import { OCRLanguages, ocrService } from '~/services/ocr';
 import { getPDFDefaultExportOptions } from '~/services/pdf/PDFCanvas';
 import { getTransformedImage } from '~/services/pdf/PDFExportCanvas.common';
-import { exportPDFAsync } from '~/services/pdf/PDFExporter';
+import { exportPDFAsync, exportPDFToDownloads } from '~/services/pdf/PDFExporter';
 import { securityService } from '~/services/security';
 import {
     ALWAYS_PROMPT_CROP_EDIT,
@@ -391,6 +391,11 @@ export async function importAndScanImageOrPdfFromUris({ canGoToView = true, docu
                         await document.addPages(pagesToAdd);
                         await document.save({}, true);
                         showSnack({ message: lcp('imported_nb_pages', pagesToAdd.length) });
+                        try {
+                            await exportPDFToDownloads(document);
+                        } catch (exportErr) {
+                            DEV_LOG && console.error('auto export to downloads failed', exportErr);
+                        }
                     } else {
                         document = await OCRDocument.createDocument(pagesToAdd, folder);
                     }

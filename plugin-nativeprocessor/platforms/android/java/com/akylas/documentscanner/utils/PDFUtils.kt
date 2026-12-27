@@ -680,19 +680,31 @@ class PDFUtils {
                     put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                     put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
                     put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val uri = context.contentResolver.insert(
                     android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                     values
                 ) ?: throw Exception("could not create file $fileName in Downloads")
-                val os = context.contentResolver.openOutputStream(uri)
-                    ?: throw Exception("could not open file $uri for writing")
-                FileInputStream(java.io.File(generateFilePath)).use { input ->
-                    os.use { output ->
-                        input.copyTo(output)
+                try {
+                    val os = context.contentResolver.openOutputStream(uri)
+                        ?: throw Exception("could not open file $uri for writing")
+                    FileInputStream(java.io.File(generateFilePath)).use { input ->
+                        os.use { output ->
+                            input.copyTo(output)
+                            output.flush()
+                        }
                     }
+                    val doneValues = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                    }
+                    context.contentResolver.update(uri, doneValues, null, null)
+                } catch (e: Exception) {
+                    context.contentResolver.delete(uri, null, null)
+                    throw e
+                } finally {
+                    java.io.File(generateFilePath).delete()
                 }
-                java.io.File(generateFilePath).delete()
                 return uri.toString()
             }
             if (needsCopy) {

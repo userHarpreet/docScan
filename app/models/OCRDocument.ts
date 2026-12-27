@@ -211,6 +211,16 @@ export class OCRDocument extends Observable implements Document {
         // no need to notify on create. Will be done in documentAdded
         await doc.save({}, false, false);
         documentsService.notify({ eventName: EVENT_DOCUMENT_ADDED, doc, folder, shouldFocus: true } as DocumentAddedEventData);
+        try {
+            const { exportPDFToDownloads } = await import('~/services/pdf/PDFExporter');
+            await exportPDFToDownloads(doc);
+            const { showSnack } = await import('~/utils/ui');
+            const { getFileNameForDocument, lc } = await import('~/helpers/locale');
+            const { PDF_EXT } = await import('~/utils/constants');
+            showSnack({ message: lc('pdf_saved', getFileNameForDocument(doc) + PDF_EXT) });
+        } catch (exportErr) {
+            DEV_LOG && console.error('auto export to downloads failed', exportErr);
+        }
         return doc;
     }
 
